@@ -2024,17 +2024,20 @@
   </div>
 
 
-  <!-- Website-wide visitor analytics tracker. Ensure this file exists at this path. -->
+  <!-- NEW analytics backend: use this same URL for visitor events and lead submissions. -->
+  <script>
+    window.INDICRED_ANALYTICS_API_URL = "PASTE_NEW_APPS_SCRIPT_WEB_APP_URL_HERE";
+  </script>
   <script src="/indicred-career/assets/js/analytics.js" defer></script>
 
   <script>
 
     /* ========================================
-       GOOGLE APPS SCRIPT
+       NEW GOOGLE APPS SCRIPT BACKEND
+       Old tracker endpoint removed.
     ======================================== */
 
-    const API_URL =
-      "https://script.google.com/macros/s/AKfycbwJapeLA72pfL5LJvx0U2Lq5C_sAjpwoj0PE2hJ3wCmWPkUmv8XsJjOy-iShcqlXu6qTw/exec";
+    const API_URL = window.INDICRED_ANALYTICS_API_URL;
 
 
     /* ========================================
@@ -2203,6 +2206,9 @@
 
         const data = {
 
+          /* Route this submission to the NEW backend lead handler. */
+          type: "lead",
+
           /* Lead */
 
           name:
@@ -2298,6 +2304,9 @@
           lead_source:
             getLeadSource(),
 
+          source:
+            getLeadSource(),
+
           lead_type:
             "LinkedIn Audit"
 
@@ -2305,6 +2314,10 @@
 
 
         try {
+
+          if (!API_URL || API_URL.includes("PASTE_NEW_APPS_SCRIPT_WEB_APP_URL_HERE")) {
+            throw new Error("Configure the new Apps Script Web App URL before submitting leads.");
+          }
 
           const response =
             await fetch(
