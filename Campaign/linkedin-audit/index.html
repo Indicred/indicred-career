@@ -775,6 +775,59 @@
     }
 
     /* =========================
+       STICKY WHATSAPP + CALL ACTIONS
+    ========================= */
+
+    .sticky-contact {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sticky-contact a {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 27px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .24);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .sticky-contact a:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, .28);
+    }
+
+    .sticky-whatsapp { background: #25D366; }
+    .sticky-call { background: #2563eb; }
+
+    .sticky-contact a:focus-visible {
+      outline: 3px solid #0f172a;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 650px) {
+      .sticky-contact {
+        right: 14px;
+        bottom: 16px;
+        gap: 10px;
+      }
+
+      .sticky-contact a {
+        width: 52px;
+        height: 52px;
+        font-size: 25px;
+      }
+    }
+
+    /* =========================
        RESPONSIVE
     ========================= */
 
@@ -928,7 +981,7 @@
 
       </a>
 
-      <a href="#audit-form" class="nav-cta">
+      <a href="#audit-form" class="nav-cta" data-track="Header Get Your Audit">
         Get Your Audit
       </a>
 
@@ -1249,6 +1302,7 @@
             type="submit"
             class="submit-btn"
             id="submitBtn"
+            data-track="LinkedIn Audit Form Submit"
           >
 
             <i class="fa-solid fa-magnifying-glass-chart"></i>
@@ -1879,7 +1933,7 @@
         what could be improved before your next opportunity.
       </p>
 
-      <a href="#audit-form" class="cta-btn">
+      <a href="#audit-form" class="cta-btn" data-track="Bottom LinkedIn Audit CTA">
 
         <i class="fa-solid fa-magnifying-glass"></i>
 
@@ -1890,6 +1944,34 @@
     </div>
 
   </section>
+
+
+  <!-- =========================
+       STICKY WHATSAPP + CALL BUTTONS
+  ========================= -->
+  <div class="sticky-contact" aria-label="Contact Indicred Career">
+    <a
+      class="sticky-whatsapp"
+      href="https://wa.me/918979874608"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with Indicred Career on WhatsApp"
+      title="WhatsApp us"
+      data-track="Sticky WhatsApp Click"
+    >
+      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+    </a>
+
+    <a
+      class="sticky-call"
+      href="tel:+918979874608"
+      aria-label="Call Indicred Career"
+      title="Call us"
+      data-track="Sticky Call Click"
+    >
+      <i class="fa-solid fa-phone" aria-hidden="true"></i>
+    </a>
+  </div>
 
 
   <!-- =========================
@@ -1941,6 +2023,9 @@
 
   </div>
 
+
+  <!-- Website-wide visitor analytics tracker. Ensure this file exists at this path. -->
+  <script src="/indicred-career/assets/js/analytics.js" defer></script>
 
   <script>
 
@@ -2028,6 +2113,11 @@
     ======================================== */
 
     function getLeadSource() {
+
+      const trackedSource =
+        window.IndicredAnalytics?.getAttribution?.()?.source;
+
+      if (trackedSource) return trackedSource;
 
       const source =
         getParam("utm_source");
@@ -2152,21 +2242,27 @@
             document.referrer,
 
 
-          /* UTM */
+          /* First-touch attribution from the website tracker,
+             falling back to current URL parameters. */
 
           utm_source:
-            getParam("utm_source"),
+            (window.IndicredAnalytics?.getAttribution()?.source) ||
+            getParam("utm_source") || getLeadSource(),
 
           utm_medium:
+            (window.IndicredAnalytics?.getAttribution()?.medium) ||
             getParam("utm_medium"),
 
           utm_campaign:
+            (window.IndicredAnalytics?.getAttribution()?.campaign) ||
             getParam("utm_campaign"),
 
           utm_term:
+            (window.IndicredAnalytics?.getAttribution()?.term) ||
             getParam("utm_term"),
 
           utm_content:
+            (window.IndicredAnalytics?.getAttribution()?.content) ||
             getParam("utm_content"),
 
 
@@ -2179,10 +2275,13 @@
             getParam("fbclid"),
 
 
-          /* Session */
+          /* Visitor and session identity from analytics tracker */
+
+          visitor_id:
+            window.IndicredAnalytics?.getVisitorId?.() || "",
 
           session_id:
-            getSessionId(),
+            window.IndicredAnalytics?.getSessionId?.() || getSessionId(),
 
 
           /* Device */
